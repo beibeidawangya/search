@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>搜索</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+
+  :root {
+    --bg: #0a0a10;
+    --text: #f0f0f2;
+    --text2: rgba(255,255,255,.4);
+    --text3: rgba(255,255,255,.18);
+    --card: rgba(255,255,255,.03);
+    --border: rgba(255,255,255,.06);
+    --accent: #6366f1;
+    --accent-light: #a5b4fc;
+    --radius: 16px;
+  }
+
+  body {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', 'PingFang SC', sans-serif;
+    background: var(--bg); padding: 20px; position: relative; overflow: hidden;
+  }
+
+  .glow{position:fixed;border-radius:50%;filter:blur(140px);pointer-events:none;z-index:0}
+  .g1{width:500px;height:500px;background:rgba(99,102,241,.06);top:-150px;right:-120px}
+  .g2{width:400px;height:400px;background:rgba(139,92,246,.05);bottom:-120px;left:-100px}
+  .g3{width:280px;height:280px;background:rgba(59,130,246,.04);top:50%;left:50%;transform:translate(-50%,-50%)}
+
+  .wrap{position:relative;z-index:1;width:100%;max-width:420px;text-align:center}
+
+  .time{
+    color:var(--text);font-size:3.8rem;font-weight:700;
+    letter-spacing:6px;font-variant-numeric:tabular-nums;line-height:1;margin-bottom:4px;
+  }
+  .greeting{
+    color:var(--text2);font-size:.8rem;letter-spacing:10px;
+    font-weight:400;margin-bottom:40px;
+  }
+
+  .search-card{
+    position:relative;width:100%;display:flex;align-items:center;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
+    border-radius:var(--radius);padding:0 16px;
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    transition:all .35s cubic-bezier(.4,0,.2,1);
+  }
+  .search-card:focus-within{
+    border-color:rgba(99,102,241,.35);background:rgba(255,255,255,.06);
+    box-shadow:0 0 0 1px rgba(99,102,241,.15),0 16px 48px rgba(99,102,241,.05);
+  }
+  .search-card svg{flex-shrink:0;width:18px;height:18px;color:var(--text3);transition:color .3s}
+  .search-card:focus-within svg{color:var(--accent-light)}
+  .search-card input{
+    flex:1;height:50px;padding:0 12px;border:none;background:transparent;
+    color:var(--text);font-size:15px;font-family:inherit;outline:none;
+  }
+  .search-card input::placeholder{color:var(--text3);font-weight:300;font-size:14px}
+
+  .engines{display:flex;gap:5px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .engines button{
+    padding:6px 16px;border-radius:20px;border:1px solid var(--border);
+    background:var(--card);color:var(--text2);cursor:pointer;
+    font-size:12px;font-family:inherit;font-weight:500;
+    transition:all .25s ease;letter-spacing:.5px;
+  }
+  .engines button:hover{background:rgba(255,255,255,.05);color:var(--text)}
+  .engines button.active{
+    background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.25);color:var(--accent-light);
+  }
+
+  .links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+  .links a{
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    text-decoration:none;color:var(--text2);transition:all .25s ease;
+    padding:4px 0;
+  }
+  .links a:hover{color:var(--text)}
+  .links a .icon-wrap{
+    width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    background:var(--card);border:1px solid var(--border);
+    transition:all .25s ease;
+  }
+  .links a:hover .icon-wrap{
+    background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);transform:translateY(-2px);
+  }
+  .links a .icon-wrap svg{width:22px;height:22px}
+  .links a .label{font-size:10px;color:var(--text3);letter-spacing:.5px;font-weight:400}
+  .links a:hover .label{color:var(--text2)}
+
+  .footer{margin-top:36px;display:flex;justify-content:center;align-items:center;gap:12px}
+  .footer-l{height:1px;width:50px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.05))}
+  .footer-r{height:1px;width:50px;background:linear-gradient(90deg,rgba(255,255,255,.05),transparent)}
+  .footer p{font-size:10.5px;color:var(--text3);letter-spacing:2px;font-weight:300;white-space:nowrap}
+  .footer p span{
+    background:linear-gradient(135deg,#6366f1,#a855f7);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    background-clip:text;font-weight:600;
+  }
+
+  @media(prefers-color-scheme:light){
+    :root{
+      --bg:#f2f2f5;--text:#1d1d1f;--text2:rgba(0,0,0,.45);
+      --text3:rgba(0,0,0,.2);--card:rgba(255,255,255,.6);--border:rgba(0,0,0,.06);
+    }
+    .g1{background:rgba(99,102,241,.04)}
+    .g2{background:rgba(139,92,246,.03)}
+    .g3{background:rgba(59,130,246,.02)}
+    .search-card{background:rgba(255,255,255,.5)}
+    .search-card:focus-within{background:#fff;border-color:rgba(99,102,241,.2)}
+    .links a .icon-wrap{background:rgba(255,255,255,.45)}
+    .links a:hover .icon-wrap{background:#fff;border-color:rgba(0,0,0,.1)}
+  }
+</style>
+</head>
+<body>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="glow g3"></div>
+
+  <div class="wrap">
+    <div class="time" id="time">--:--</div>
+    <div class="greeting" id="greeting">你好</div>
+
+    <div class="search-card">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="q" placeholder="搜索你想要的..." autofocus>
+    </div>
+
+    <div class="engines" id="engines">
+      <button data-url="https://www.baidu.com/s?wd=" class="active">百度</button>
+      <button data-url="https://www.google.com/search?q=">Google</button>
+      <button data-url="https://www.bing.com/search?q=">Bing</button>
+      <button data-url="https://search.bilibili.com/all?keyword=">B站</button>
+    </div>
+
+    <div class="links">
+      <!-- B站 - 官方图标 -->
+      <a href="https://bilibili.com">
+        <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.267.573-.4.92-.4s.653.133.92.4L9.867 4.44c.053.036.107.089.16.16.053.071.089.142.107.213h3.733a.836.836 0 0 1 .107-.213c.053-.071.107-.124.16-.16l2.933-2.774c.267-.267.573-.4.92-.4s.653.133.92.4l.026.027c.25.249.377.555.38.92.004.364-.12.666-.374.907zm-10.08 4.746c-.498 0-.913.169-1.245.506-.333.338-.498.75-.498 1.24v1.732c0 .489.165.902.498 1.24.332.337.747.506 1.244.506.498 0 .913-.169 1.246-.506.332-.338.498-.751.498-1.24v-1.733c0-.489-.166-.902-.498-1.24-.333-.337-.748-.506-1.246-.506zm8.534 0c-.498 0-.913.169-1.245.506-.333.338-.498.75-.498 1.24v1.732c0 .489.165.902.498 1.24.332.337.747.506 1.245.506.498 0 .913-.169 1.246-.506.332-.338.498-.751.498-1.24v-1.733c0-.489-.166-.902-.498-1.24-.333-.337-.748-.506-1.246-.506z"/></svg></div>
+        <span class="label">B站</span>
+      </a>
+      <!-- GitHub - 官方图标 -->
+      <a href="https://github.com">
+        <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></div>
+        <span class="label">GitHub</span>
+      </a>
+      <!-- 知乎 - 官方图标 -->
+      <a href="https://zhihu.com">
+        <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.17 16.355v-1.23H9.076l.033-5.218H7.254L5.98 12.764l-.033.066H2.045v1.23h4.322l-.066.46c-.165 1.064-.462 1.82-.99 2.27l-.13.1c.33.23.627.396.957.528.33.132.726.23 1.188.297.132.033.264-.033.33-.165.066-.132.066-.264 0-.462a6.155 6.155 0 0 1-.066-.825c0-.132 0-.264.033-.396h.528v1.32c.33.033.693.066 1.056.099s.726.066 1.089.099v-1.32l-.956-.033zm-1.683-1.155h-1.65l.792-2.244 1.056 1.584-.198.66zM19.39.001c-.033.726-.165 1.353-.396 1.914a3.8 3.8 0 0 1-.957 1.386c-.462.396-.99.726-1.617.99l-.33-.594a5.111 5.111 0 0 0 1.188-.957c.33-.33.561-.693.693-1.056l.033-.066H12.19v13.728c0 .462-.033.825-.066 1.122-.033.264-.099.528-.198.726a1.78 1.78 0 0 1-.33.46c-.132.1-.264.165-.462.165l-.165-.033v.99c.33.033.66.066.99.099.33 0 .66.033.99.099v-2.244h.957l.99 2.145c.165.33.33.561.528.693.198.132.462.198.792.198v-.33c-.033-.132-.033-.264-.033-.33 0-.066-.033-.165-.033-.33 0-.33.033-.726.099-1.188l.033-.33h.33c.33 0 .627.033.99.099v-.99c-.198-.033-.396-.033-.627 0a5.17 5.17 0 0 1-.66.066c-.264 0-.561-.033-.891-.066s-.66-.033-.99-.033h.33l-1.155-2.343h-2.112l-.066-.33a7.134 7.134 0 0 0 .033-1.617v-4.29h8.448V0H19.39z"/></svg></div>
+        <span class="label">知乎</span>
+      </a>
+      <!-- 抖音 - 官方图标 -->
+      <a href="https://douyin.com">
+        <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></div>
+        <span class="label">抖音</span>
+      </a>
+      <!-- YouTube - 官方图标 -->
+      <a href="https://youtube.com">
+        <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></div>
+        <span class="label">YouTube</span>
+      </a>
+    </div>
+
+    <div class="footer">
+      <div class="footer-l"></div>
+      <p>powered by <span>CoderDuck</span></p>
+      <div class="footer-r"></div>
+    </div>
+  </div>
+
+<script>
+  function tick(){const d=new Date();const h=String(d.getHours()).padStart(2,'0');const m=String(d.getMinutes()).padStart(2,'0');document.getElementById('time').textContent=h+':'+m;const hh=d.getHours();let g='晚上好';if(hh<6)g='夜深了';else if(hh<9)g='早上好';else if(hh<12)g='上午好';else if(hh<14)g='中午好';else if(hh<18)g='下午好';document.getElementById('greeting').textContent=g}tick();setInterval(tick,10000);
+  const i=document.getElementById('q'),btns=document.querySelectorAll('#engines button');let e='https://www.baidu.com/s?wd=';
+  btns.forEach(b=>{b.addEventListener('click',()=>{btns.forEach(x=>x.classList.remove('active'));b.classList.add('active');e=b.dataset.url})});
+  i.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&i.value.trim())window.location.href=e+encodeURIComponent(i.value.trim())});
+</script>
+</body>
+</html>
